@@ -9,7 +9,8 @@ public class SafeCounterSynchronizedFixDemo {
     //也就是说 —— 它是一个用来加锁的“钥匙”或“门把手”，让多个线程在访问共享资源时，能排队进入临界区，避免并发冲突。
     //技术细节解析：
     //1. 为什么用 Object？
-    //在 Java 中，任何对象都可以作为锁，因为每个对象都有一个内置的“监视器（monitor）”
+    //在 Java 中，任何对象都可以作为锁，因为每个对象都有一个内置的“监视器（monitor）”  （详见md文档  每个对象都有一个内置的监视monitor.md）
+
     //Object 是最轻量、最通用的选择
     //2. 为什么是 static？
     //因为 count 是 static 变量（类级别共享），所以锁也必须是 static，确保所有线程使用的是同一个锁对象
@@ -17,7 +18,13 @@ public class SafeCounterSynchronizedFixDemo {
     //3. 为什么是 final？
     //防止锁对象被意外修改（比如 lock = null;），保证锁的稳定性
     //虽然不是必须，但属于最佳实践
-    private static final Object lock = new Object();
+    //什么时候需要自己定义 lock 对象？
+    //当你想：
+    //
+    //给某个特定的共享资源加锁（如 count）
+    //不想锁住整个方法或对象
+    //需要细粒度控制同步范围
+    private static final Object lock = new Object(); //专用于保护 count
 
     public static void main(String[] args) throws InterruptedException {
         Runnable runnable = () -> {
